@@ -9,7 +9,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository_owner }}/myapay-api
+  IMAGE_NAME: ${{ github.repository_owner }}/myapay-api-deploy
 
 jobs:
     test:
