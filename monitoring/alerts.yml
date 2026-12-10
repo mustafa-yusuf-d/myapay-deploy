@@ -1,0 +1,20 @@
+groups:
+  - name: myapay-alerts
+    rules:
+      - alert: MyaPayDatabaseDown
+        expr: myapay_database_up == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "MyaPay database is down"
+          description: "The MyaPay API cannot reach PostgreSQL."
+
+      - alert: myaPayBackupStale
+        expr: time() - myapay_backup_last_success_timestamp_seconds > 93600
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "myaPay PostgreSQL backup is stale"
+          description: "No successfully verified myaPay PostgreSQL backup has been recorded within the last 26 hours."

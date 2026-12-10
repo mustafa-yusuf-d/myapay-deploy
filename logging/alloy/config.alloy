@@ -1,0 +1,35 @@
+discovery.docker "myapay" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "myapay" {
+  targets = discovery.docker.myapay.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    replacement   = "$1"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "myapay" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.myapay.output
+  labels     = {
+    platform = "docker",
+    customer = "myapay",
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

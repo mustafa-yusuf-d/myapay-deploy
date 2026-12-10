@@ -1,0 +1,29 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# MSP lab safety snapshots
+*.step*.backup
+
+# PostgreSQL backup data
+backups/postgres/*.sql
+
+# Runtime logs
+logs/*.log
+
+# Runtime-generated state
+runtime/
+
+# Local environment / secrets files
+.env
+.env.*
+!.env.example
+
+# Editor temporary files
+nano.save
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
