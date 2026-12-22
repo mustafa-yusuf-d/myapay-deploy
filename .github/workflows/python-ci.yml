@@ -112,3 +112,76 @@ jobs:
                     while IFS= read -r tag; do
                          [ -n "$tag" ] && docker push "$tag"
                     done <<< "$TAGS"
+    deploy:
+       name: deploy to AWS
+       needs: docker-build
+       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+       runs-on: ubuntu-latest
+       environment: staging
+       permissions:
+           id-token: write
+           contents: read
+
+       steps:
+           - name: AWS OIDC authentication
+             uses: aws-actions/configure-aws-credentials@f9f13dcf7f3201e964ea61246bdc67dbd587c335 #v6.3.1
+             with:
+                role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+                aws-region: ${{ vars.AWS_REGION }}
+
+           - name: Deploy via AWS SSM
+             id: ssm_deploy
+             run: |
+              #Define variables
+              INSTANCE_ID=${{ secrets.INSTANCE_ID }}
+              SHA=${{ github.sha }}
+              IMAGE_TAG=sha-${SHA:0:7}
+              REPO=${{ github.repository }}
+              COMPOSE_URL="https://raw.githubusercontent.com/mustafa-yusuf-d/myapay-deploy/${{ github.sha }}/docker-compose.workload.yml"
+              #Send shell script to EC2 via SSM
+              COMMAND_ID=$(aws ssm send-command \
+              --instance-ids "$INSTANCE_ID" \
+              --document-name "AWS-RunShellScript" \
+              --comment "Deploying commit '"$SHA"'" \
+              --parameters 'commands=[
+              "set -e",
+              "cd /home/ubuntu/myapay",
+              "echo \"Fetching docker-compose.workload.yml at commit '"$SHA"'...\"",
+              "curl -fSL \"'"$COMPOSE_URL"'\" -o docker-compose.workload.yml",
+              "echo \"Pulling images...\"",
+              "export IMAGE_TAG='"$IMAGE_TAG"'",
+              "docker compose -f docker-compose.workload.yml pull",
+              "docker compose -f docker-compose.workload.yml up -d --remove-orphans",
+              "docker image prune -f"
+               ]' \
+              --output text \
+              --query "Command.CommandId")
+
+              echo "SSM Command ID: $COMMAND_ID"
+
+              aws ssm wait command-executed \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$INSTANCE_ID" || true
+
+              STATUS=$(aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$INSTANCE_ID" \
+                --query "Status" \
+                --output text)
+
+              echo "==Deployment Output=="
+              aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$INSTANCE_ID" \
+                --query "StandardOutputContent" \
+                --output text
+
+              if [ "$STATUS" != "Success" ]; then
+                echo "==Deployment Error=="
+                aws ssm get-command-invocation \
+                  --command-id "$COMMAND_ID" \
+                  --instance-id "$INSTANCE_ID" \
+                  --query "StandardErrorContent" \
+                  --output text
+                exit 1
+              fi
