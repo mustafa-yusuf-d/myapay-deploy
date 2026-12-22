@@ -1,7 +1,7 @@
 services:
 
   api:
-    image: ghcr.io/mustafa-yusuf-d/myapay-deploy-api:${IMAGE_TAG}
+    image: ghcr.io/mustafa-yusuf-d/myapay-api-deploy:${IMAGE_TAG}
     restart: unless-stopped
     ports:
       - "${API_PORT}:5000"
