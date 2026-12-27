@@ -138,6 +138,7 @@ jobs:
               IMAGE_TAG=sha-${SHA:0:7}
               REPO=${{ github.repository }}
               COMPOSE_URL="https://raw.githubusercontent.com/mustafa-yusuf-d/myapay-deploy/${{ github.sha }}/docker-compose.workload.yml"
+              MIGRATION_URL="https://raw.githubusercontent.com/mustafa-yusuf-d/myapay-deploy/${{ github.sha }}/migrations/001_create_customers.sql"
               #Send shell script to EC2 via SSM
               COMMAND_ID=$(aws ssm send-command \
               --instance-ids "$INSTANCE_ID" \
@@ -146,12 +147,19 @@ jobs:
               --parameters 'commands=[
               "set -e",
               "cd /home/ubuntu/myapay",
+              "mkdir -p migrations",
               "echo \"Fetching docker-compose.workload.yml at commit '"$SHA"'...\"",
               "curl -fSL \"'"$COMPOSE_URL"'\" -o docker-compose.workload.yml",
+              "echo \"Fetching migration file at commit '"$SHA"'...\"",
+              "curl -fSL \"'"$MIGRATION_URL"'\" -o migrations/001_create_customers.sql",
               "echo \"Pulling images...\"",
               "export IMAGE_TAG='"$IMAGE_TAG"'",
               "docker compose -f docker-compose.workload.yml pull",
-              "docker compose -f docker-compose.workload.yml up -d --remove-orphans",
+              "docker compose -f docker-compose.workload.yml up -d --wait --wait-timeout 90 --remove-orphans",
+              "set -a",
+              ". ./.env",
+              "set +a",
+              "docker compose -f docker-compose.workload.yml exec -T db psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" < migrations/001_create_customers.sql",
               "docker image prune -f"
                ]' \
               --output text \
@@ -212,6 +220,7 @@ jobs:
               IMAGE_TAG=sha-${SHA:0:7}
               REPO=${{ github.repository }}
               COMPOSE_URL="https://raw.githubusercontent.com/mustafa-yusuf-d/myapay-deploy/${{ github.sha }}/docker-compose.workload.yml"
+              MIGRATION_URL="https://raw.githubusercontent.com/mustafa-yusuf-d/myapay-deploy/${{ github.sha }}/migrations/001_create_customers.sql"
               #Send shell script to EC2 via SSM
               COMMAND_ID=$(aws ssm send-command \
               --instance-ids "$INSTANCE_ID" \
@@ -220,12 +229,19 @@ jobs:
               --parameters 'commands=[
               "set -e",
               "cd /home/ubuntu/myapay",
+              "mkdir -p migrations",
               "echo \"Fetching docker-compose.workload.yml at commit '"$SHA"'...\"",
               "curl -fSL \"'"$COMPOSE_URL"'\" -o docker-compose.workload.yml",
+              "echo \"Fetching migration file at commit '"$SHA"'...\"",
+              "curl -fSL \"'"$MIGRATION_URL"'\" -o migrations/001_create_customers.sql",
               "echo \"Pulling images...\"",
               "export IMAGE_TAG='"$IMAGE_TAG"'",
               "docker compose -f docker-compose.workload.yml pull",
-              "docker compose -f docker-compose.workload.yml up -d --remove-orphans",
+              "docker compose -f docker-compose.workload.yml up -d --wait --wait-timeout 90 --remove-orphans",
+              "set -a",
+              ". ./.env",
+              "set +a",
+              "docker compose -f docker-compose.workload.yml exec -T db psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" < migrations/001_create_customers.sql",
               "docker image prune -f"
                ]' \
               --output text \
