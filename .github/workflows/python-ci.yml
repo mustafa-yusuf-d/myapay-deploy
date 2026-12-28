@@ -163,6 +163,9 @@ jobs:
               "echo \"Executing smoke test...\"",
               "curl -fsS --retry 5 --max-time 5 --retry-connrefused -o /dev/null http://localhost:$API_PORT/customers",
               "echo \"Smoke test passed!\"",
+              "touch current_tag previous_tag",
+              "[ \"$(cat current_tag)\" != \"$IMAGE_TAG\" ] && cat current_tag > previous_tag",
+              "echo $IMAGE_TAG > current_tag",
               "docker image prune -f"
                ]' \
               --output text \
@@ -248,6 +251,9 @@ jobs:
               "echo \"Executing smoke test\"",
               "curl -fsS --retry 5 --max-time 5 --retry-connrefused -o /dev/null http://localhost:$API_PORT/customers",
               "echo \"Smoke test passed!\"",
+              "touch current_tag previous_tag",
+              "[ \"$(cat current_tag)\" != \"$IMAGE_TAG\" ] && cat current_tag > previous_tag",
+              "echo $IMAGE_TAG > current_tag",
               "docker image prune -f"
                ]' \
               --output text \
