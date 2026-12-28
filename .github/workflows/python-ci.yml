@@ -161,7 +161,7 @@ jobs:
               "set +a",
               "docker compose -f docker-compose.workload.yml exec -T db psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" < migrations/001_create_customers.sql",
               "echo \"Executing smoke test...\"",
-              "curl -fsS --retry 5 --max-time 5 --retry-connrefused -o /dev/null http://localhost:$API_PORT/does-not-exist",
+              "curl -fsS --retry 5 --max-time 5 --retry-connrefused -o /dev/null http://localhost:$API_PORT/customers",
               "echo \"Smoke test passed!\"",
               "docker image prune -f"
                ]' \
