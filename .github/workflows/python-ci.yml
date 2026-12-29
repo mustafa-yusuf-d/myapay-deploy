@@ -162,7 +162,7 @@ jobs:
               "set +a",
               "docker compose -f docker-compose.workload.yml exec -T db psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" < migrations/001_create_customers.sql",
               "echo \"Executing smoke test...\"",
-              "curl -fsS --retry 5 --max-time 5 --retry-connrefused -o /dev/null http://localhost:$API_PORT/customers",
+              "curl -fsS --retry 5 --max-time 5 --retry-connrefused -o /dev/null http://localhost:$API_PORT/non-existent",
               "echo \"Smoke test passed!\"",
               "touch current_tag previous_tag",
               "[ \"$(cat current_tag)\" != \"$IMAGE_TAG\" ] && cat current_tag > previous_tag",
