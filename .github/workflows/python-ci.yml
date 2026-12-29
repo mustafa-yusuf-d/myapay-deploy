@@ -156,6 +156,7 @@ jobs:
               "export IMAGE_TAG='"$IMAGE_TAG"'",
               "docker compose -f docker-compose.workload.yml pull",
               "docker compose -f docker-compose.workload.yml up -d --wait --wait-timeout 90 --remove-orphans",
+              "touch deployed_tag && echo \"$IMAGE_TAG\" > deployed_tag"
               "set -a",
               ". ./.env",
               "set +a",
@@ -244,6 +245,7 @@ jobs:
               "export IMAGE_TAG='"$IMAGE_TAG"'",
               "docker compose -f docker-compose.workload.yml pull",
               "docker compose -f docker-compose.workload.yml up -d --wait --wait-timeout 90 --remove-orphans",
+              "touch deployed_tag && echo \"$IMAGE_TAG\" > deployed_tag"
               "set -a",
               ". ./.env",
               "set +a",
